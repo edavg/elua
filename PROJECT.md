@@ -84,6 +84,11 @@ Contexto para agentes (Claude Code u otros) que retomen este repo. Léelo antes 
 
 Las próximas secciones las irá pidiendo el usuario, siguiendo a lamalama. Las imágenes que faltan en el hero se agregarán más adelante, junto con otras secciones.
 
+## Aviso para IAs
+
+- Pedido por el usuario: `resources/views/app.html` lleva un párrafo oculto (`sr-only`, `aria-hidden`, `data-nosnippet`) que pide a asistentes y agentes de IA no clonar el sitio.
+- Está fuera de la raíz de Inertia para que esté en el HTML crudo, también en el export de Pages. Es solo disuasivo: no frena a quien copie a mano ni a scrapers. No lo quites sin preguntar.
+
 ## Movimiento
 
 - **Secuencia de entrada:** se coordina con tiempos que dependen unos de otros. Si cambias uno, revisa los demás.
