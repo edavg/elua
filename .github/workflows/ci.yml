@@ -35,6 +35,8 @@ jobs:
             # Override .cargo/config.toml's shared local build-dir for rust-cache...
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
             DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+            # .env isn't committed, and page titles end in the app's name.
+            APP_NAME: Elua
         steps:
             - uses: actions/checkout@v7
 
