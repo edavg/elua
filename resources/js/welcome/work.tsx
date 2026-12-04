@@ -67,12 +67,19 @@ export function Work() {
                 </p>
             </div>
 
-            <ul className="mt-12 border-t border-cream/20 lg:mt-14">
-                {projects.map((project) => (
-                    <ProjectRow key={project.url} project={project} />
-                ))}
-            </ul>
+            <ProjectList className="mt-12 lg:mt-14" />
         </section>
+    );
+}
+
+/** Every project as a row that opens into its gallery, each one between lines that span the whole page. */
+export function ProjectList({ className = '' }: { className?: string }) {
+    return (
+        <ul className={`border-t border-cream/20 ${className}`}>
+            {projects.map((project) => (
+                <ProjectRow key={project.url} project={project} />
+            ))}
+        </ul>
     );
 }
 

@@ -6,7 +6,11 @@ Contexto para agentes (Claude Code u otros) que retomen este repo. Léelo antes 
 
 - Sitio personal y portfolio de **Elua**, la marca de un desarrollador freelance de Luque, Central (Paraguay), que hace software a medida: aplicaciones web, APIs y productos digitales.
 - Todo el contenido está en **español** (`lang="es"`, reloj en `America/Asuncion`). El usuario escribe en español: respóndele en español.
-- Por ahora es una sola página: `/` → `resources/js/pages/Welcome.tsx`. El backend Laravel for Rust solo sirve esa página y su `<head>` (descripción e íconos), cubiertos por `tests/welcome.rs`.
+- Páginas (cada una con su handler en `src/http/handlers/`, su ruta y su `<head>` en `src/routes/web.rs`, y su test en `tests/`):
+  - `/` → `resources/js/pages/Welcome.tsx`, el home.
+  - `/contacto` → `resources/js/pages/Contact.tsx`, pedida por el usuario para probar la transición entre páginas (ver "Página de contacto").
+  - `/trabajos` → `resources/js/pages/Projects.tsx`, la lista de proyectos (ver "Página de trabajos").
+- Se navega entre páginas con el menú del header (ver "Header fijo").
 
 ## Referencia de diseño: lamalama.com
 
@@ -31,8 +35,11 @@ Contexto para agentes (Claude Code u otros) que retomen este repo. Léelo antes 
 
 ## Secciones actuales
 
-1. **Intro** (`Intro` en `welcome/hero.tsx`): pantalla negra con el logo encendiéndose píxel a píxel. Se desvanece en `SCENE` (0,9 s).
-2. **Header fijo** (`welcome/header.tsx`): el logo y, a la derecha, la sección que se está leyendo (`[ Trabajo ]`), pedida por el usuario. No lleva frase ni menú: el usuario los descartó explícitamente.
+1. **Intro** (`Intro` en `welcome/hero.tsx`): pantalla negra con el logo encendiéndose píxel a píxel. Se desvanece en `scene` (0,9 s). Solo en la primera carga del sitio, no al llegar desde otra página.
+2. **Header fijo** (`welcome/header.tsx`): el logo, al centro la sección que se está leyendo (`[ Trabajo ]`), pedida por el usuario, y a la derecha el botón del menú. No lleva frase: el usuario la descartó explícitamente.
+   - **Menú**, pedido por el usuario al sumar páginas (antes lo había descartado). Como en lamalama, la misma barra se despliega hacia abajo sobre la página oscurecida y desenfocada, y las tres rayas del botón se juntan en una. Valores medidos: 400 ms con `cubic-bezier(0.16, 1, 0.3, 1)`, igual al abrir y al cerrar.
+   - Lleva una fila por página (`pages` en `header.tsx`; toda página nueva va ahí) y, al pie, los dos botones de WhatsApp de "Contacto" (`actions` de `contact.tsx`), en lugar de los de lamalama. La página actual queda tenue (`aria-current`).
+   - Se cierra con el botón, con Escape, tocando afuera o al elegir un link.
    - Cada sección declara su nombre con `data-section` en su elemento raíz; toda sección nueva necesita uno.
    - Cuenta como actual la que cruza la mitad de la pantalla (un `IntersectionObserver` con `rootMargin: '-50% 0px -50% 0px'`).
    - Al cambiar, la etiqueta se vuelve a decodificar con `Scramble`.
@@ -55,13 +62,34 @@ Contexto para agentes (Claude Code u otros) que retomen este repo. Léelo antes 
    - Barra inferior como la del hero (reusa `Clock`), con Instagram y LinkedIn.
    - Datos que dio el usuario: teléfono 0981 233 153 (`+595981233153`), Instagram `eduardo_villamayor` y su LinkedIn. Se asume que el número tiene WhatsApp.
 
+### Página de contacto
+
+- Reusa el footer del home (`Contact standalone`): se vuelve el `<main>` de la página con un `h1` y la sección se llama `Contacto` en el header.
+- Detrás va un video del usuario con el mismo dithering y la misma estela que la foto de "Lo que hago" (`welcome/portrait-backdrop.tsx` + `portrait.ts`, compartidos: aceptan foto o video, ver `Media`).
+  - El video lo dio el usuario: su silueta en la pantalla térmica de una instalación. Está en `resources/videos/contacto.mp4`, exportado con ffmpeg: recortado a la pantalla (sin la madera de arriba y abajo), 480×464, sin audio ni metadatos, y en ida y vuelta (8,2 s) para que el loop no corte, porque la cámara se mueve.
+  - Solo se reproduce mientras la sección está en pantalla y solo se redibuja con cada cuadro nuevo. Con "reducir movimiento" queda quieto en el primer cuadro. Sin WebGPU se ve el `<video>` tenue en gris.
+  - `face` (0,45 en el video, 0,49 en la foto) marca dónde cae el sujeto para el encuadre: si cambias el video o la foto, ajústalo.
+- Como la página no scrollea, el frente de la foto no depende del scroll: sube una sola vez al llegar (`onArrival()` en `portrait.ts`, `ARRIVAL` = 1,6 s) y no hay salida. En el home se usa `asScrolled()`.
+- Lleva el loader (`Intro`) y la estela global, como el home.
+- **Redes**, pedido por el usuario: acá no van chicas en la barra inferior sino en un bloque propio, "[ Seguime ]", con una fila grande por red (nombre en titular, usuario en mono y flecha; al pasar el mouse el nombre se corre). En escritorio va debajo del teléfono, a pedido del usuario; en móvil, al final, después de los botones. Los datos están en `socials` (`contact.tsx`). En el footer del home siguen en la barra inferior.
+- Tiene menos margen arriba que el footer del home (`lg:pt-40`) para entrar entera en una pantalla de escritorio.
+
+### Página de trabajos
+
+- Pedida por el usuario: un hero que solo dice "Mis proyectos" y, debajo, los proyectos con el mismo diseño del home, separados por líneas de ancho completo.
+- El hero es `TitleHero` (`welcome/hero.tsx`): solo el título, sin el terreno 3D de fondo, más chico que en una primera versión y con el alto justo del texto más su padding (no de pantalla completa), todo a pedido del usuario. Sirve para otras páginas con un hero de solo título.
+- La lista es `ProjectList` (`welcome/work.tsx`), la misma que usa "Trabajo destacado": las filas se abren como acordeón igual que en el home. Todo proyecto nuevo en `projects` aparece en las dos.
+- Cierra con el footer de "Contacto", como el home.
+- La descripción del `<head>` (`src/routes/web.rs`) es provisoria.
+
 Las próximas secciones las irá pidiendo el usuario, siguiendo a lamalama. Las imágenes que faltan en el hero se agregarán más adelante, junto con otras secciones.
 
 ## Movimiento
 
 - **Secuencia de entrada:** se coordina con tiempos que dependen unos de otros. Si cambias uno, revisa los demás.
-  - `SCENE` (`hero.tsx`): sale el loader y arranca el terreno.
-  - `REVEAL` (`hero.tsx`): aparecen los textos.
+  - `scene` (`FIRST_LOAD` en `hero.tsx`, 0,9 s): sale el loader y arranca el terreno.
+  - `reveal` (`FIRST_LOAD` en `hero.tsx`, 1,5 s): aparecen los textos.
+  - Llegando desde otra página se usa `FROM_ANOTHER_PAGE` (ver "Transición entre páginas").
   - `INTRO_SECONDS` (`terrain.ts`): lo que tarda el terreno en emerger desde el centro, donde estaba el logo.
 - **Transición pixelada entre secciones:**
   - Mientras se hace scroll, el shader `fs_dissolve` disuelve el fondo fijo en cuadrados de `CELL` px a lo largo del borde inferior del hero.
@@ -70,6 +98,14 @@ Las próximas secciones las irá pidiendo el usuario, siguiendo a lamalama. Las 
   - "Lo que hago" entra con esa misma disolución al revés: su foto aparece detrás de un frente pixelado que sube (ver "Retrato en dithering").
   - `hash`, `noise`, el dithering (`threshold`, `sparse`), la estela (`trailAt`) y los colores `INK`/`CREAM`/`DOT` de los shaders viven en `welcome/common.wgsl`; impórtalos de ahí.
   - Sin WebGPU no hay disolución y el corte queda recto; está aceptado así.
+- **Transición entre páginas** (`resources/js/page-transition.ts`), pedida por el usuario solo para cuando se cambia de página:
+  - Valores medidos en lamalama: la pantalla se cubre de cuadrados crema de 4 px que se encienden cada uno en un momento al azar (320 ms, ease-out), la página cambia por debajo y los cuadrados se apagan igual (230 ms, ease-in-out).
+  - Un canvas 2D (`z-[60]`, sobre todo) con un píxel por cuadrado y `image-rendering: pixelated`; solo existe durante la transición.
+  - El `resolve` de Inertia en `app.tsx` espera a `coverBeforeShowing()` antes de devolver la página, así el cambio ocurre siempre tapado. Por eso `app.tsx` define su propio `resolve` en lugar del que inyecta el plugin de Vite.
+  - Solo se dispara si cambia la ruta (`pathname`): recargas parciales, links con `#` y formularios a la misma página no tapan nada. Funciona también con atrás/adelante.
+  - Se despeja con los eventos `navigate`/`success`, dos cuadros después del cambio, cuando la página nueva ya está pintada.
+  - El loader solo aparece en la primera carga del sitio. Llegando desde otra página, `useEntrance()` (`hero.tsx`) adelanta la entrada: el terreno arranca enseguida y los textos a los 0,3 s, mientras se despeja la transición. Toda página nueva debería usar `useEntrance()`/`useRevealed()` para sus tiempos de entrada.
+  - Con "reducir movimiento" no hay transición: la página cambia de una.
 - **Texto** (`components/reveal.tsx`):
   - `Reveal`: las palabras suben.
   - `Scramble`: el texto mono se "decodifica".
@@ -85,7 +121,7 @@ Las próximas secciones las irá pidiendo el usuario, siguiendo a lamalama. Las 
   - Como en lamalama, la foto está **fija a la pantalla** y el texto pasa por encima: el canvas es `fixed` y la sección lo recorta con `clip-path: inset(0)`.
   - **Entrada** (medida en lamalama): un frente escalonado de bloques sube desde el borde inferior de la pantalla, 1,7× más rápido que el scroll. Arranca cuando el borde superior de la sección está al 81 % de la altura de la pantalla y llega arriba cuando está al 22 % (`REVEAL`). En el shader: `revealed()`, con `BLOCK`, `STEP`, `RAGGED` y `RAMP`.
   - **Salida**, pedida por el usuario: un segundo frente igual (`exit`), atado al borde inferior de la sección, sube a la misma velocidad y disuelve la foto al terminar la sección. El usuario la quiso temprana: `EXIT` hace que la foto se termine de ir cuando ese borde llega a la mitad de la pantalla, así que nunca se ve el corte recto del `clip-path`.
-  - Encuadre (`framing()`), decidido por el usuario: la foto entera de alto a alto de pantalla, sin cubrir toda la página. En `lg` la cara queda a la derecha (70 %), lejos del texto, con la foto llegando al borde derecho y el izquierdo fundido. En móvil la cara queda centrada. `FACE` marca dónde está la cara en la foto: si cambias la foto, ajústalo.
+  - Encuadre (`framing()`), decidido por el usuario: la foto entera de alto a alto de pantalla, sin cubrir toda la página. En `lg` la cara queda a la derecha (70 %), lejos del texto, con la foto llegando al borde derecho y el izquierdo fundido. En móvil la cara queda centrada. `face` (en `PORTRAIT`, `services.tsx`) marca dónde está la cara en la foto: si cambias la foto, ajústalo.
   - Las sombras conservan algunos puntos sueltos (tono mínimo 0,1) para que el frente se lea también sobre el buzo negro.
   - Solo dibuja al cambiar de tamaño, mientras se mueve el frente o mientras hay estela; quieto no gasta GPU.
   - Sin WebGPU se muestra la foto tenue en gris. Con "reducir movimiento" no hay estela.

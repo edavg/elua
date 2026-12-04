@@ -1,7 +1,11 @@
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import portrait from '../../images/portrait.webp';
 import { Reveal, Scramble, useInView } from '../components/reveal';
+import { PortraitBackdrop } from './portrait-backdrop';
+
+/** The user's selfie; the face sits just left of its middle. */
+const PORTRAIT = { src: portrait, face: 0.49 };
 
 const FOCUS = ['Diseño web', 'Desarrollo web'];
 
@@ -38,7 +42,7 @@ export function Services() {
             aria-labelledby="services-title"
             className="relative isolate bg-ink pt-32 pb-24 [clip-path:inset(0)] lg:pt-[14.75rem] lg:pb-[12.25rem]"
         >
-            <Backdrop section={section} />
+            <PortraitBackdrop section={section} media={PORTRAIT} />
 
             <div ref={intro} className="grid grid-cols-6 gap-x-5 px-5 lg:grid-cols-12 lg:px-10">
                 <h2
@@ -88,44 +92,5 @@ export function Services() {
                 ))}
             </div>
         </section>
-    );
-}
-
-/**
- * The portrait as a dithered image fixed to the viewport, lit up where the mouse passes. The section's
- * `clip-path` clips it to the section, so it only shows while the section scrolls by.
- */
-function Backdrop({ section }: { section: RefObject<HTMLElement | null> }) {
-    const canvas = useRef<HTMLCanvasElement>(null);
-    const [fallback, setFallback] = useState(false);
-
-    useEffect(() => {
-        let stop: (() => void) | undefined;
-        let cancelled = false;
-
-        import('./portrait')
-            .then(({ renderPortrait }) => renderPortrait(canvas.current!, section.current!, portrait))
-            .then((dispose) => {
-                if (cancelled) return dispose();
-                stop = dispose;
-            })
-            .catch(() => {
-                if (!cancelled) setFallback(true);
-            });
-
-        return () => {
-            cancelled = true;
-            stop?.();
-        };
-    }, [section]);
-
-    return (
-        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
-            {fallback ? (
-                <img src={portrait} alt="" className="size-full object-cover opacity-15 grayscale" />
-            ) : (
-                <canvas ref={canvas} className="size-full [image-rendering:pixelated]" />
-            )}
-        </div>
     );
 }
