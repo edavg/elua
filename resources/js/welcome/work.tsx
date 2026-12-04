@@ -8,6 +8,13 @@ import auralEmpresas from '../../images/work/aural-empresas.webp';
 import auralInicio from '../../images/work/aural-inicio.webp';
 import auralProceso from '../../images/work/aural-proceso.webp';
 import auralTalento from '../../images/work/aural-talento.webp';
+import spanishCierre from '../../images/work/spanish-at-home-cierre.webp';
+import spanishInicio from '../../images/work/spanish-at-home-inicio.webp';
+import spanishMovil from '../../images/work/spanish-at-home-movil.webp';
+import spanishPaso from '../../images/work/spanish-at-home-paso.webp';
+import spanishPasos from '../../images/work/spanish-at-home-pasos.webp';
+import spanishProfesora from '../../images/work/spanish-at-home-profesora.webp';
+import spanishSituaciones from '../../images/work/spanish-at-home-situaciones.webp';
 import { Reveal, Scramble, useInView } from '../components/reveal';
 
 const INTRO =
@@ -36,6 +43,22 @@ const projects: Project[] = [
             { src: auralClientes, alt: 'Aural Talent: empresas que trabajan con Aural' },
             { src: auralProceso, alt: 'Aural Talent: cómo funciona' },
             { src: auralContacto, alt: 'Aural Talent: contacto' },
+        ],
+    },
+    {
+        name: 'Spanish at Home PY',
+        url: 'https://spanishathomepy.vercel.app/',
+        tags: ['Desarrollo web', 'Landing page'],
+        summary:
+            'Spanish at Home PY enseña español a extranjeros que viven en Paraguay, para que pasen de entender a contestar. Hice su landing: una página con mucha personalidad que lleva directo a reservar la evaluación gratuita por WhatsApp.',
+        shots: [
+            { src: spanishMovil, alt: 'Spanish at Home PY: portada en el celular', tall: true },
+            { src: spanishInicio, alt: 'Spanish at Home PY: portada' },
+            { src: spanishPaso, alt: 'Spanish at Home PY: tarjeta de una situación cotidiana', tall: true },
+            { src: spanishSituaciones, alt: 'Spanish at Home PY: situaciones en las que el español frena' },
+            { src: spanishPasos, alt: 'Spanish at Home PY: los tres pasos para empezar' },
+            { src: spanishProfesora, alt: 'Spanish at Home PY: la profesora, Valentina Bittar' },
+            { src: spanishCierre, alt: 'Spanish at Home PY: cierre y contacto' },
         ],
     },
 ];

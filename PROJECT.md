@@ -147,16 +147,20 @@ Las próximas secciones las irá pidiendo el usuario, siguiendo a lamalama. Las 
 
 ## Proyectos y capturas
 
-- Los proyectos viven en el arreglo `projects` de `welcome/work.tsx`. Por ahora solo está **Aural Talent** (https://aural.com.py/), el único trabajo del usuario hasta el momento.
+- Los proyectos viven en el arreglo `projects` de `welcome/work.tsx`, en este orden:
+  - **Aural Talent** (https://aural.com.py/).
+  - **Spanish at Home PY** (https://spanishathomepy.vercel.app/, el link que dio el usuario; `spanishathomepy.com` respondía 403): landing en inglés de clases de español para extranjeros en Paraguay.
 - **Textos provisorios:** los escribió Claude y el usuario todavía no los confirmó:
   - las etiquetas de Aural ("Desarrollo web", "Plataforma");
   - el `summary` de Aural;
+  - las etiquetas ("Desarrollo web", "Landing page"), el `summary` y los `alt` de Spanish at Home PY;
   - el `INTRO` de la sección;
   - todos los textos de "Lo que hago" (`FOCUS`, `SUMMARY`, la línea "En corto" y las listas de `services`);
   - los textos de "Contacto" (el titular, `PITCH`, los botones y los mensajes de WhatsApp);
   - los nombres de sección del header (los `data-section`: Inicio, Trabajo, Lo que hago, Cultura, Contacto);
   - los textos de "Cultura" (las `TRAITS`, `STATEMENT` y los `alt` de las fotos).
 - **Capturas:** están en `resources/images/work/`. Se sacaron del sitio real con Chrome headless a 2× y se exportaron a webp. El usuario autorizó sacar capturas de sus sitios cuando haga falta.
+  - Las de Spanish at Home PY se sacaron por CDP con viewport real (escritorio 1440×960, móvil 390×844, a 2×), sin el header fijo en las de sección: la captura de página entera rompe su hero, porque los stickers se reparten según el alto de la ventana.
   - Horizontales: 1200×800 (3:2).
   - Verticales: 640×800 (4:5), marcadas con `tall: true`.
 - **Invariante del FLIP:** el acordeón escala cada imagen de forma uniforme, así que la proporción no puede cambiar entre la tira y la galería abierta. Si cambias un tamaño, mantén la proporción o las imágenes se deforman en la transición.
